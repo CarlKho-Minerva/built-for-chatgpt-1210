@@ -27,6 +27,12 @@ const bands = [["quiet", "Quiet"], ["typical", "Typical"], ["busy", "Busy"]];
 const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const whole = new Intl.NumberFormat("en-US");
 
+function percent(value) {
+  if (value > 0 && value < 0.01) return "<1%";
+  if (value < 1 && value > 0.99) return ">99%";
+  return `${Math.round(value * 100)}%`;
+}
+
 function clock(hour) {
   if (hour === 24) return "midnight";
   return `${hour % 12 || 12} ${hour < 12 ? "a.m." : "p.m."}`;
@@ -135,6 +141,7 @@ function runModel() {
       dirty = false;
       // A changed model needs a fresh successful result before its days can be opened.
       openConfirmation = undefined;
+      simulation = undefined;
       future = undefined;
     }
     const result = await tool("run_prism", { confirmation: previewConfirmation });
@@ -260,7 +267,7 @@ function showAssumptions(container, beforeRunning, wasOpen) {
   const list = el("ul", undefined, "source-notes");
   for (const note of Object.values(preview.model.sources)) list.append(el("li", note));
   notes.append(list);
-  detail.append(groups, notes);
+  detail.append(groups, el("p", `The three estimates shape expected demand. Actual buyer counts can fall outside them. Both branches reuse seed ${preview.seed}.`, "small summary-note"), notes);
   form.append(detail);
   const actions = el("div", undefined, "flow");
   const launch = button(beforeRunning ? "Simulate both futures" : "Run with these assumptions", runModel, "run", "primary");
@@ -276,8 +283,8 @@ function branchCase(model, result, world, key, charts) {
   const title = el("div", undefined, "case-title");
   title.append(el("span", "Branch " + branch, "case-code"), el("h3", `Bake ${model["branch" + branch]}`));
   const risk = el("div", undefined, "risk");
-  risk.append(el("strong", `${Math.round(result[key].missBeforeGoal * 100)}%`), el("span", `miss a sale by ${clock(model.goalHour)}`, "micro"));
-  const note = el("p", `${Math.round(result[key].leftoverAtClose * 100)}% close with leftovers · ${fmt.format(result[key].meanLeft)} ${model.item} left on average`, "micro");
+  risk.append(el("strong", percent(result[key].missBeforeGoal)), el("span", `miss a sale by ${clock(model.goalHour)}`, "micro"));
+  const note = el("p", `${percent(result[key].leftoverAtClose)} close with leftovers · ${fmt.format(result[key].meanLeft)} ${model.item} left on average`, "micro");
   const plot = el("canvas", undefined, "chart");
   plot.setAttribute("role", "img");
   plot.setAttribute("aria-label", `Branch ${branch} inventory. Median at close ${result[key].fan.at(-1)[1]}. The dashed line is this simulated day's inventory.`);

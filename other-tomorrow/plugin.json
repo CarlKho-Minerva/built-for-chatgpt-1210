@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "other-tomorrow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Simulate both choices and talk to a version of you in one sampled future.",
   "extensions": {
     "com.openai": {

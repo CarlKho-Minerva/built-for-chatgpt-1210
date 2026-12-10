@@ -67,7 +67,7 @@ function runPrism({ confirmation }) {
   const started = performance.now();
   const result = simulate(model, seed);
   const openConfirmation = seals.issue("ensemble", { model, worlds: result.worlds, inputKind });
-  const percent = value => `${Math.round(value * 100)}%`;
+  const percent = value => value > 0 && value < 0.01 ? "under 1%" : value < 1 && value > 0.99 ? "over 99%" : `${Math.round(value * 100)}%`;
   console.log("run_prism", "paired_trials", RUNS, "ms", Math.round(performance.now() - started));
   return toolResult(
     `${RUNS} paired simulated days under these assumptions. A has ${percent(result.a.missBeforeGoal)} and B ${percent(result.b.missBeforeGoal)} of days with a missed sale before the goal hour. The sampled days are ranked by shared demand.`,
@@ -172,16 +172,19 @@ const definitions = {
 const mcp = createMcpHandler(() => {
   const server = new McpServer({ name: "other-tomorrow", title: "Other Tomorrow", version: "0.1.0" }, { instructions });
   new OpenAIExtensions(server);
-  server.registerResource("other-tomorrow", resourceUri, { mimeType: RESOURCE_MIME_TYPE }, async () => ({
-    contents: [{
-      uri: resourceUri, mimeType: RESOURCE_MIME_TYPE, text: widget,
-      _meta: {
-        ui: { prefersBorder: true },
-        "openai/widgetDescription": "A decision prism with two interactive simulations, percentile drawers, and a limited correspondence with a selected numerical trace.",
-        "openai/widgetPrefersBorder": true,
-      },
-    }],
-  }));
+  // Existing ChatGPT installs can still hold the original resource URI until they refresh.
+  for (const [name, uri] of [["other-tomorrow", resourceUri], ["other-tomorrow-v1", "ui://other-tomorrow/prism-v1"]]) {
+    server.registerResource(name, uri, { mimeType: RESOURCE_MIME_TYPE }, async () => ({
+      contents: [{
+        uri, mimeType: RESOURCE_MIME_TYPE, text: widget,
+        _meta: {
+          ui: { prefersBorder: true },
+          "openai/widgetDescription": "Compare two simulated futures, change an assumption, and ask questions about an exact sampled day.",
+          "openai/widgetPrefersBorder": true,
+        },
+      }],
+    }));
+  }
   for (const [name, definition] of Object.entries(definitions)) {
     const { handler, ...details } = definition;
     server.registerTool(name, details, safe(handler));
@@ -324,7 +327,7 @@ const http = createServer({ requestTimeout: 30_000, headersTimeout: 15_000 }, as
       res.writeHead(500).end("Other Tomorrow could not finish this request. Retry the same action.");
     }
   }
-}).listen(port, "127.0.0.1", () => console.log(`Other Tomorrow listening on ${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`Other Tomorrow listening on ${http.address().port}`));
 
 for (const signal of ["SIGTERM", "SIGINT"]) {
   process.on(signal, () => http.close(() => store.close()));
