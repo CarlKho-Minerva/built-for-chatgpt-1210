@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "doors-open": {
+      "type": "streamable-http",
+      "url": "https://testing-apollo-freight-lucky.trycloudflare.com/mcp",
+      "extensions": { "com.openai": { "auth": { "type": "none" } } }
+    }
+  }
+}
