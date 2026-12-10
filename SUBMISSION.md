@@ -17,6 +17,9 @@ In the fictional bakery demo, baking 40 instead of 30 loaves brings the simulate
 Interactive demo
 https://testing-apollo-freight-lucky.trycloudflare.com/
 
+Public source
+https://github.com/CarlKho-Minerva/built-for-chatgpt-1210
+
 ## Plugin and tool features
 
 ChatGPT makes an editable preview of the plan you've discussed. Once you've reviewed it, the plugin runs 8,192 paired simulations with the same buyers. Moving the in-chat batch slider reruns the model with the same seed. Opening a day attaches its exact trace to the ChatGPT composer so follow-up questions use what happened that day.
@@ -25,7 +28,7 @@ Model Context Protocol tools check assumptions before running. SQLite returns th
 
 ## Video upload
 
-Cerebral Valley saved the captioned 60-second demo. The submitted video and this repository’s `demo.mp4` use the same recording and captions.
+Cerebral Valley saved the captioned 60-second demo. The hosted video matches this repository’s `demo.mp4` byte for byte.
 
 ## Platform plugin draft
 
@@ -37,7 +40,6 @@ The entry confirms the ZIP upload. OpenAI Platform accepted Other Tomorrow 0.1.2
 - ChatGPT context and correspondence test `6b1b06b7-cb08-83e8-8b4b-e9348f6b24b8`
 - ChatGPT demo recording `6b1b08e3-c978-83e8-a864-6ce7f82ab64b`
 - ChatGPT native context verification `6b1b0ca0-29e4-83e8-afe9-6137790a8cb2`
-- Additional Codex thread recorded on the saved entry `01a2623a-8186-7d93-91d7-454e9265c082`
 - Codex submission and verification `01a2623a-8186-7d93-91d7-454e9265c082`
 
 ## Specialty categories
