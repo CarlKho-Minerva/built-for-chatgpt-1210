@@ -20,7 +20,7 @@ await mkdir(dirname(state), { recursive: true, mode: 0o700 });
 const store = openReceipts(state);
 const seals = createSeals();
 const widget = await readFile(new URL("../dist/widget.html", import.meta.url), "utf8");
-const resourceUri = "ui://other-tomorrow/prism-v2";
+const resourceUri = "ui://other-tomorrow/prism-v3";
 const confirmation = z.string().min(1).max(25_000);
 const runSchema = z.object({ confirmation });
 const editSchema = z.object({ confirmation, model: modelSchema });
@@ -173,7 +173,12 @@ const mcp = createMcpHandler(() => {
   const server = new McpServer({ name: "other-tomorrow", title: "Other Tomorrow", version: "0.1.0" }, { instructions });
   new OpenAIExtensions(server);
   // Existing ChatGPT installs can still hold the original resource URI until they refresh.
-  for (const [name, uri] of [["other-tomorrow", resourceUri], ["other-tomorrow-v1", "ui://other-tomorrow/prism-v1"]]) {
+  const resources = [
+    ["other-tomorrow", resourceUri],
+    ["other-tomorrow-v1", "ui://other-tomorrow/prism-v1"],
+    ["other-tomorrow-v2", "ui://other-tomorrow/prism-v2"],
+  ];
+  for (const [name, uri] of resources) {
     server.registerResource(name, uri, { mimeType: RESOURCE_MIME_TYPE }, async () => ({
       contents: [{
         uri, mimeType: RESOURCE_MIME_TYPE, text: widget,

@@ -5,7 +5,7 @@ import { drawFan } from "./chart.mjs";
 const root = document.getElementById("root");
 const standalone = window.parent === window;
 const app = standalone ? null : new App({ name: "Other Tomorrow", version: "0.1.0" });
-if (app) new OpenAIExtensions(app);
+const extensions = app ? new OpenAIExtensions(app) : null;
 if (standalone) document.body.classList.add("standalone");
 
 let preview;
@@ -96,11 +96,25 @@ async function run(action) {
   }
 }
 
-function updateContext(context) {
+function updateContext(context, title) {
   if (!app) return;
-  void app.updateModelContext({ content: [{ type: "text", text: context }] }).catch(reason => {
+  const content = context ? [{
+    type: "text", text: context,
+    ...(title ? { _meta: { "openai/group": { title } } } : {}),
+  }] : [];
+  const next = extensions.modelContext?.update({ content }) ?? app.updateModelContext({ content });
+  void next.catch(reason => {
     console.warn("Other Tomorrow model context unavailable:", reason.name);
   });
+}
+
+function attachSelectedDay() {
+  if (!future) return;
+  const title = `${future.band[0].toUpperCase()}${future.band.slice(1)} day · P${future.day.target}`;
+  updateContext(
+    `The user opened Other Tomorrow future ID ${future.id}, a ${future.band} demand day at target percentile ${future.day.target}. When the user asks about this day, use ask_future with this exact futureId and repeat the returned replies verbatim. A new supported question uses one of three replies. Unsupported details were not simulated. Opening or attaching a day is not a request for a reply.`,
+    title,
+  );
 }
 
 function receivePreview(result) {
@@ -151,7 +165,7 @@ function runModel() {
     future = undefined;
     replies = [];
     notice = openConfirmation ? "" : "This host returned the simulation without its private confirmation. Reopen the preview to try correspondence.";
-    updateContext("Other Tomorrow has new ensemble results. No future is open in this view. Do not use an earlier future for a new question unless the user explicitly identifies it.");
+    updateContext();
   });
 }
 
@@ -160,7 +174,7 @@ function openDay() {
   run(async () => {
     const result = await tool("open_future", { confirmation: openConfirmation, band });
     showFuture(extract(result, "future").future);
-    updateContext(`The user intentionally opened Other Tomorrow future ID ${future.id}, the ${future.band} demand day at target percentile ${future.day.target}. When the user asks a question of this day, use ask_future with this exact futureId and repeat the A/B replies verbatim. A new supported question uses one of three replies; an unsupported detail was not simulated. No reply is requested merely by opening this view.`);
+    attachSelectedDay();
   });
 }
 
@@ -329,7 +343,7 @@ function showEnsemble(container, charts) {
       band = key;
       future = undefined;
       replies = [];
-      updateContext("No future is currently open in this Other Tomorrow view. The user selected a different day, and can open it first.");
+      updateContext();
       render();
     }, "band-" + key);
     option.setAttribute("aria-pressed", String(key === band));
@@ -419,7 +433,7 @@ function showCorrespondence(container, evidenceOpen) {
   mail.append(proof);
   if (app) {
     const sync = el("div",undefined,"flow");
-    sync.append(el("span", "You can also ask about this day in ChatGPT.", "small"), button("Refresh replies", refreshReplies, "refresh"));
+    sync.append(button("Attach this day to chat", attachSelectedDay, "attach"), button("Refresh replies", refreshReplies, "refresh"));
     mail.append(sync);
   }
   container.append(mail);
