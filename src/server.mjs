@@ -218,7 +218,7 @@ async function demoApi(request, name) {
 
 async function route(request) {
   const path = new URL(request.url).pathname;
-  if (path === "/mcp") {
+  if (path === "/prism/mcp") {
     const source = request.headers.get("origin");
     if (source && ![origin, "https://chatgpt.com", "https://platform.openai.com"].includes(source)) return send("Origin unavailable.", 403);
     if (request.method === "POST") {

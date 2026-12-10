@@ -1,13 +1,16 @@
 {
-  "name": "doors-open",
-  "version": "0.1.1",
-  "description": "Find which jobs actually move doors time. Try cuts and lock a shareable crew sheet.",
+  "name": "other-tomorrow",
+  "version": "0.1.0",
+  "description": "Simulate both choices and talk to a version of you in one sampled future.",
+  "author": {
+    "name": "Carl Kho"
+  },
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Doors Open",
-    "shortDescription": "Run of show triage",
-    "longDescription": "See which jobs set the finish time. Try cuts, revise estimates, and lock a crew sheet when the plan is reviewed.",
+    "displayName": "Other Tomorrow",
+    "shortDescription": "Talk to a simulated future",
+    "longDescription": "Turn the choices you are discussing into paired simulations. Compare the results, change an assumption, and talk to a version of you living in one sampled day.",
     "developerName": "Carl Kho",
     "category": "Productivity",
     "capabilities": [
@@ -15,19 +18,16 @@
       "Read",
       "Write"
     ],
-    "composerIcon": "./assets/door.png",
-    "logo": "./assets/door.png",
-    "brandColor": "#244c3b",
+    "composerIcon": "./assets/prism.png",
+    "logo": "./assets/prism.png",
+    "brandColor": "#4f2788",
     "websiteURL": "https://testing-apollo-freight-lucky.trycloudflare.com/",
-    "privacyPolicyURL": "https://testing-apollo-freight-lucky.trycloudflare.com/privacy",
-    "defaultPrompt": [
-      "Open the synthetic Opening night demo.",
-      "Help me see what I can cut before doors."
-    ],
     "supportURL": "https://github.com/CarlKho-Minerva/built-for-chatgpt-1210/issues",
-    "termsOfServiceURL": "https://testing-apollo-freight-lucky.trycloudflare.com/usage"
-  },
-  "author": {
-    "name": "Carl Kho"
+    "privacyPolicyURL": "https://testing-apollo-freight-lucky.trycloudflare.com/privacy",
+    "termsOfServiceURL": "https://testing-apollo-freight-lucky.trycloudflare.com/usage",
+    "defaultPrompt": [
+      "Open the Saturday bakery example.",
+      "Show me a Saturday where I baked 40 instead of 30."
+    ]
   }
 }

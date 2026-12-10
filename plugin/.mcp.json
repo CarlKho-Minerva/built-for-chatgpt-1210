@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "doors-open": {
+    "other-tomorrow": {
       "type": "streamable-http",
-      "url": "https://testing-apollo-freight-lucky.trycloudflare.com/mcp",
+      "url": "https://testing-apollo-freight-lucky.trycloudflare.com/prism/mcp",
       "extensions": {
         "com.openai": {
           "auth": {

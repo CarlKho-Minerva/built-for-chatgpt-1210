@@ -34,8 +34,8 @@ export function composeReply(snapshot, { topic, hour }) {
     const event = day.divergentBuyer;
     if (event) {
       const outcome = branch => event.servedBy === branch
-        ? `I served buyer ${event.ordinal} between ${hourRange(event.hour)}.`
-        : `I had nothing left for buyer ${event.ordinal} between ${hourRange(event.hour)}.`;
+        ? `I served buyer ${event.ordinal} during the hour starting at ${timeOf(event.hour)}`
+        : `I had nothing left for buyer ${event.ordinal} during the hour starting at ${timeOf(event.hour)}`;
       statements = [outcome("A"), outcome("B")];
       evidence = [{ id: `buyer-${event.ordinal}`, ...event }];
     } else {
