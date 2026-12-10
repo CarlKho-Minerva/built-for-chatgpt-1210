@@ -1,21 +1,25 @@
-# Design record
+# Other Tomorrow
 
 The onsite build began on December 10, 2026, at 11:22 a.m. Pacific, from an empty repository. Its starting commit is `94c4290eec098c4b2e2374294d9a6f0b2c0f2e5c`.
 
-## Doors Open
+A baker already planning a pop-up in ChatGPT asks what happens if they make 40 instead of 30. Other Tomorrow turns the conversation into two runs of the same shop under the same demand. The baker reviews the assumptions, runs thousands of paired Saturdays, then opens a three-reply conversation with the version of them in one simulated Saturday.
 
-A producer with a fixed doors time gives ChatGPT the jobs left, their estimates, and what has to finish first. Doors Open maps the parallel work, shows what actually moves doors time, and turns a confirmed plan into a crew sheet anyone with the link can read.
+## Model
 
-ChatGPT extracts quantities and dependencies from the producer's words. The Model Context Protocol (MCP) server validates and solves the dependency graph. A phone-width inline app lets the producer change an estimate, try explicit optional cuts, see the controlling work and crew conflicts, and click to lock a plan. The app recalculates directly through MCP. The printable sheet includes local times, scan-friendly cues, and the plan's reference time.
+Each simulated day draws a shared expected demand from a bounded triangular distribution. Its low, typical and high values come from the user's estimates. The tool shows exactly what those values mean. Independent Poisson counts around that day's weighted hourly means give within-day variation. Both choices see the same stream of buyers, each requesting one item. Inventory changes one way until close, with fixed starting stock and no restocks. All stochastic inputs use a numeric seed. The app labels the chart and outcome rates as conditional on the inputs.
 
-A preview has no durable side effect. A short-lived signed snapshot is visible only to the component. Confirming inserts one durable SQLite row per token digest. Possession of the exact recorded token is sufficient to replay that receipt, even after expiry or process restart. A previously uncommitted token must pass signature and expiry checks. A restart retires outstanding, unsaved previews. The demo uses synthetic event data. The public endpoint has no account connections.
+The result shows the 10th, 50th and 90th percentiles of inventory remaining by hour for each branch. It also gives the share of days with unmet demand before the chosen time, the share with leftover inventory, and average quantities lost or left. A selected whole day comes from sorting actual simulations by demand. Its demand rank is shown, with the same day and buyer sequence in both branches. A traced buyer can be served in one branch and turned away in the other.
 
-## Demo
+## Inside ChatGPT
 
-Doors are in 26 minutes. Warm-up takes 17, an optional title loop takes four, audio takes 14, and final cues take six after projection and audio. An optional ten-minute signs job is parallel. Skipping signs saves zero. Skipping the title loop saves four and gives three minutes of slack. If audio now needs 20, the exact same cut saves one minute and leaves zero slack. Lock the selected run and open its crew sheet. Replay the lock and verify the same receipt.
+ChatGPT copies the two options, demand estimates, time window, demand pattern and goal from the conversation. It asks for missing values and provides source notes. The MCP preview runs zero trials. The user can change quantities, demand, hours and the goal before running or rerunning. Running returns both fans and lets the user inspect a quiet, typical or busy day. Opening that future explicitly fixes the exact trace and gives three replies. The server composes each reply from recorded events. The same idempotency key or substantially identical structured question returns the same reply. Unsupported questions consume no slots. The card can place the opened future ID in the conversation so ChatGPT can call the same tool for a natural-language follow-up.
 
-## Three Claude Code rounds
+The app stores opened traces and spent replies in SQLite, with random IDs, atomic quota checks and recorded keys. It uses synthetic data in the public demo. It never books, sends a real message or changes how a shop runs. Saving or talking to a future changes only the plugin's own state.
 
-Claude narrowed the five initial ideas to Doors Open and Last Thirty. It identified PDF reflow, the speaking-rate error in pitch shortening, and the dependence of receipt reconciliation on owning a ledger. We agreed to give the schedule crew owners, expose dependencies, and make the resulting sheet useful outside ChatGPT. I declined an arithmetic shootout with ChatGPT and automatic version lineage. The product proves the effect of a changing assumption visibly and provides a durable output. Claude proposed a persistent signing key. I chose exact-digest replay first so an already accepted capability remains valid for read-back and no signing key needs to be stored. Both approaches require testing expired and restarted retries.
+## Demo and tradeoffs
 
-The release cuts calendar integration, notifications, accounts, automatic scheduling, a second native view, remote file ingestion, and resource leveling. An overlapping owner is a schedule warning.
+Start with a plan already in chat. Ask about baking 40 instead of 30. Confirm the preview. Compare the two distributions and open one shared busy day. Ask about the first buyer the two paths handled differently. Change one quantity and watch the same seeded futures redraw. Retry a postcard after a server restart and get the same reply and budget.
+
+The first Claude Code exchange led to a scheduling prototype. Carl redirected the project toward true simulation and then chose the alternate-future conversation. In the final grilling round, Claude favored a bakery because the same buyer provides a direct comparison. I took its recommendation to pair demand, make the full distribution visible above any story and write the replies on the server. I chose low, typical and high demand estimates with a bounded triangular distribution in place of assuming users can calibrate two quantiles of a lognormal distribution. The display names the resulting rank by total simulated demand. It uses no frequency claim about real Saturdays.
+
+The cut list is extra scenario types, arbitrary formulas, file ingestion, live forecasts, money, autonomous updates and more than one sales window. The check-in and train models stay out of the build.
