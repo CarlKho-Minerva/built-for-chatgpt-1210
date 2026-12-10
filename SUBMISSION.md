@@ -10,19 +10,22 @@ Carl Vincent Kho. Solo. The submission form already lists the account holder.
 
 ## Project description
 
-A market seller can compare two batch sizes in ChatGPT, then ask what happened on the same simulated day in both branches.
+Other Tomorrow helps market bakers decide how much to bake before knowing shopper demand, weighing the risk of missing sales against the cost in unsold loaves.
 
-Tell ChatGPT the plans you’re weighing, then ask to talk to the version of you who chose the other one. Other Tomorrow uses the earlier conversation to show an editable model before running 8,192 paired simulated days. Both decisions see the same buyers on every draw. You can see the chances of missing a sale and going home with leftovers, change a batch size, or talk to a version of you in an explicitly labeled quiet, typical, or busy run. The two replies about buyer 31 come from the same recorded trace.
+In the fictional bakery demo, baking 40 instead of 30 loaves brings the simulated chance of missing a sale before noon down from 33% to 4%, with average leftovers rising from 0.3 to 2.4 loaves. Pick a busy Saturday and ask either version of yourself about it. Buyer 31 arrives in both branches. The 40-loaf batch still has bread.
 
-Live demo: https://testing-apollo-freight-lucky.trycloudflare.com/
+Interactive demo
+https://testing-apollo-freight-lucky.trycloudflare.com/
 
 ## Plugin and tool features
 
-The Model Context Protocol (MCP) server turns the chat’s assumptions into a preview, then runs seeded Monte Carlo trials after review. The interactive view shows each branch’s distribution and the selected whole-day trace. The batch control reruns the model using the same seed. Opening a day attaches its named trace to the ChatGPT composer for a question in the same conversation, and gives a three-reply budget. An atomic SQLite transaction uses the idempotency key to recover a prior reply on retry, including after an application restart. Every reply names its evidence and uses only simulated events.
+ChatGPT makes an editable preview of the plan you've discussed. Once you've reviewed it, the plugin runs 8,192 paired simulations with the same buyers. Moving the in-chat batch slider reruns the model with the same seed. Opening a day attaches its exact trace to the ChatGPT composer so follow-up questions use what happened that day.
+
+Model Context Protocol tools check assumptions before running. SQLite returns the original answer to duplicate questions without using another reply, even after a restart. Unsupported questions cost no replies. Codex on GPT-6.2 helped implement and test the simulation, ChatGPT tools, and interactive view onsite.
 
 ## Video upload
 
-Cerebral Valley saved the 60-second `demo.mp4` from this repository.
+Cerebral Valley saved the captioned 60-second demo. The submitted video and this repository’s `demo.mp4` use the same recording and captions.
 
 ## Platform plugin draft
 
