@@ -34,6 +34,7 @@ The entry confirms the ZIP upload. OpenAI Platform accepted Other Tomorrow 0.1.2
 - ChatGPT context and correspondence test `6b1b06b7-cb08-83e8-8b4b-e9348f6b24b8`
 - ChatGPT demo recording `6b1b08e3-c978-83e8-a864-6ce7f82ab64b`
 - ChatGPT native context verification `6b1b0ca0-29e4-83e8-afe9-6137790a8cb2`
+- Additional Codex thread recorded on the saved entry `01a2623a-8186-7d93-91d7-454e9265c082`
 - Codex submission and verification `01a2623a-8186-7d93-91d7-454e9265c082`
 
 ## Specialty categories
