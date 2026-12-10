@@ -1,6 +1,6 @@
 {
   "name": "other-tomorrow",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Simulate both choices and talk to a version of you in one sampled future.",
   "author": {
     "name": "Carl Kho"
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Other Tomorrow",
     "shortDescription": "Talk to a simulated future",
-    "longDescription": "Turn the choices you are discussing into paired simulations. Compare the results, change an assumption, and talk to a version of you living in one sampled day.",
+    "longDescription": "Turn the choices you are discussing into paired simulations. Compare the results, change an assumption, and talk to a version of you living in one sampled day. Attach a sampled day to the ChatGPT composer for a grounded follow-up.",
     "developerName": "Carl Kho",
     "category": "Productivity",
     "capabilities": [

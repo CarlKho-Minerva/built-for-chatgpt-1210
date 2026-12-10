@@ -19,7 +19,7 @@ Public source at submission: https://github.com/CarlKho-Minerva/built-for-chatgp
 
 ## Plugin and tool features
 
-The Model Context Protocol (MCP) server turns the chat’s assumptions into a preview, then runs seeded Monte Carlo trials after review. The interactive view shows each branch’s distribution and the selected whole-day trace. The batch control reruns the model using the same seed. Opening a trace gives a three-reply budget. An atomic SQLite transaction uses the idempotency key to recover a prior reply on retry, including after an application restart. Every reply names its evidence and uses only simulated events.
+The Model Context Protocol (MCP) server turns the chat’s assumptions into a preview, then runs seeded Monte Carlo trials after review. The interactive view shows each branch’s distribution and the selected whole-day trace. The batch control reruns the model using the same seed. Opening a day attaches its named trace to the ChatGPT composer for a question in the same conversation, and gives a three-reply budget. An atomic SQLite transaction uses the idempotency key to recover a prior reply on retry, including after an application restart. Every reply names its evidence and uses only simulated events.
 
 Codex on GPT-6.2 helped implement the server, numerical model, interactive view and tests at the hackathon.
 
@@ -36,10 +36,11 @@ Check the confirmation. OpenAI Platform accepted Other Tomorrow as a draft in th
 - Codex `01a26167-b38b-7960-b892-3ea6da146f1d`
 - ChatGPT context and correspondence test `6b1b06b7-cb08-83e8-8b4b-e9348f6b24b8`
 - ChatGPT demo recording `6b1b08e3-c978-83e8-a864-6ce7f82ab64b`
+- ChatGPT native context verification `6b1b0ca0-29e4-83e8-afe9-6137790a8cb2`
 
 ## Specialty categories
 
-Best Use of MCP Spec. Best Plugin Extension if the native thread entrypoint is confirmed in the host.
+Best Use of MCP Spec and Best Plugin Extension. The native composer attachment labels the specific sampled future and lets a follow-up question use it directly.
 
 ## New capabilities
 

@@ -6,7 +6,7 @@
 
 Other Tomorrow uses the plan you’ve already been discussing. ChatGPT turns the two choices, demand estimates, sales hours, and traffic pattern into an editable preview. Review it and run 8,192 paired Monte Carlo days. Drag the batch slider to compare the choices against the same seeded stream of buyers. Pick a quiet, typical, or busy day and ask the versions of you inside that run what happened.
 
-[Interactive synthetic demo](https://testing-apollo-freight-lucky.trycloudflare.com/)
+[Interactive synthetic demo](https://testing-apollo-freight-lucky.trycloudflare.com/) · [60-second ChatGPT recording](https://testing-apollo-freight-lucky.trycloudflare.com/demo.mp4)
 
 ## Try it in ChatGPT
 
@@ -14,7 +14,7 @@ Other Tomorrow uses the plan you’ve already been discussing. ChatGPT turns the
 2. Enter **Other Tomorrow** and `https://testing-apollo-freight-lucky.trycloudflare.com/prism/mcp`. Select **No authentication**, acknowledge the dialog, and choose **Create as a plugin**, then **Connect**.
 3. Choose **Try in chat**. Ask for the Saturday bakery example, or give your own non-sensitive plan and ask to compare the two choices.
 
-The example opens an assumption preview before any trials run. The in-chat view shows the median and middle 80% of simulated inventory at each hour. Its dashed lines show both branches of one sampled day. Percentile labels rank that day by shared demand. Opening a day gives three replies about the simulated events. You can inspect the underlying hourly counts.
+The example opens an assumption preview before any trials run. The in-chat view shows the median and middle 80% of simulated inventory at each hour. Its dashed lines show both branches of one sampled day. Percentile labels rank that day by shared demand. Opening a day gives three replies about the simulated events. You can inspect the underlying hourly counts. Opening a day also adds its named attachment to the ChatGPT composer, where a follow-up question uses that exact world.
 
 ## Model and reliability
 
