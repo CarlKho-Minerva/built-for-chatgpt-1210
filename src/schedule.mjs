@@ -34,7 +34,9 @@ function graphFor(plan) {
     if (task.kind === "hands-on" && !task.owner) {
       throw new PlanError(`Assign an owner to “${task.label}” or mark it as a machine wait.`);
     }
-    if (task.optional && !/\b(?:optional|skippable|can skip|can cut|may skip|can drop|may cut)\b/i.test(task.source)) {
+    const allowsCut = /\b(?:optional|skippable|can skip|can cut|may skip|can drop|may cut)\b/i.test(task.source);
+    const deniesCut = /\b(?:not optional|not skippable|cannot skip|can.t skip|do not skip|must keep|must not skip)\b/i.test(task.source);
+    if (task.optional && (!allowsCut || deniesCut)) {
       throw new PlanError(`Keep “${task.label}” required or provide the producer’s exact permission to skip it.`);
     }
     if (new Set(task.after).size !== task.after.length) {
@@ -117,7 +119,7 @@ export function schedule(plan, selection = []) {
     if (alternative.has(row.id)) alternative.delete(row.id);
     else alternative.add(row.id);
     const otherFinish = timing(graph, alternative).finish;
-    return { id: row.id, savings: Math.abs(otherFinish - finish) };
+    return { id: row.id, deltaMinutes: otherFinish - finish };
   });
 
   return {

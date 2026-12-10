@@ -136,7 +136,7 @@ function renderOptions(panel) {
     pick.setAttribute("aria-pressed", String(row.skipped));
     pick.append(
       el("strong", `${row.skipped ? "Restore" : "Skip"} ${row.label.toLowerCase()}`),
-      el("small", option.savings ? `${row.skipped ? "Adds" : "Saves"} ${option.savings} min` : "Changes finish by 0 min"),
+      el("small", option.deltaMinutes ? `${option.deltaMinutes > 0 ? "Adds" : "Saves"} ${Math.abs(option.deltaMinutes)} min` : "Changes finish by 0 min"),
     );
     buttons.append(pick);
   }

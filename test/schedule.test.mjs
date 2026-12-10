@@ -5,21 +5,21 @@ import { samplePlan, schedule } from "../src/schedule.mjs";
 test("the demo cut saves four minutes, then one after the parallel audio branch slips", () => {
   const initial = schedule(samplePlan);
   assert.equal(initial.finish, 27);
-  assert.deepEqual(initial.options, [{ id: "loop", savings: 4 }, { id: "signs", savings: 0 }]);
+  assert.deepEqual(initial.options, [{ id: "loop", deltaMinutes: -4 }, { id: "signs", deltaMinutes: 0 }]);
   assert.equal(schedule(samplePlan, ["loop"]).slack, 3);
 
   const changed = structuredClone(samplePlan);
   changed.tasks.find(task => task.id === "audio").minutes = 20;
   const updated = schedule(changed, ["loop"]);
   assert.equal(updated.slack, 0);
-  assert.equal(updated.options[0].savings, 1);
+  assert.equal(updated.options[0].deltaMinutes, 1);
   assert.deepEqual(updated.rows.filter(row => row.critical).map(row => row.id), ["audio", "cues"]);
 });
 
 test("ties include both paths, even if both paths must be shortened to get a gain", () => {
   const tied = structuredClone(samplePlan);
   tied.tasks.find(task => task.id === "audio").minutes = 21;
-  assert.equal(schedule(tied).options[0].savings, 0);
+  assert.equal(schedule(tied).options[0].deltaMinutes, 0);
   assert.deepEqual(schedule(tied).rows.filter(row => row.critical).map(row => row.id), ["projector", "loop", "audio", "cues"]);
 });
 
@@ -32,6 +32,8 @@ test("rejects required cuts, missing dependencies, cycles, and unsupported optio
   }
   const noConsent = structuredClone(samplePlan);
   noConsent.tasks[2].optional = true;
+  assert.throws(() => schedule(noConsent), /permission/);
+  noConsent.tasks[2].source = "Audio is not optional.";
   assert.throws(() => schedule(noConsent), /permission/);
 });
 

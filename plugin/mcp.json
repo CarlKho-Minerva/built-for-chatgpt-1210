@@ -1,9 +1,16 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "doors-open": {
       "type": "streamable-http",
       "url": "https://testing-apollo-freight-lucky.trycloudflare.com/mcp",
-      "extensions": { "com.openai": { "auth": { "type": "none" } } }
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
     }
   }
 }

@@ -39,7 +39,7 @@ function preview(plan, skipped, referenceTime) {
   }
   const { preview: view, token } = receipts.preview(plan, skipped, referenceTime);
   const { result } = view;
-  const cutHints = result.options.map(option => `${option.id}: ${option.savings} min`).join(", ");
+  const cutHints = result.options.map(option => `${option.id}: ${option.deltaMinutes > 0 ? "+" : ""}${option.deltaMinutes} min if toggled`).join(", ");
   return textResult(
     `Preview only. Estimated ready in ${result.finish} minutes against ${plan.budgetMinutes} minutes to doors. Slack: ${result.slack} minutes. Optional cut effects: ${cutHints || "none"}. Verify assumptions and use the card to approve any save.`,
     { kind: "preview", ...view },
@@ -177,12 +177,23 @@ async function route(request) {
     const source = request.headers.get("origin");
     const allowed = [origin, "https://chatgpt.com", "https://platform.openai.com"];
     if (source && !allowed.includes(source)) return send("Origin unavailable.", 403);
+    if (request.method === "POST") {
+      try {
+        const data = await readJson(request);
+        return mcp.fetch(new Request(request.url, { method: request.method, headers: request.headers, body: JSON.stringify(data) }));
+      } catch (error) {
+        if (error instanceof PlanError) return send(error.message, 413);
+        if (error instanceof SyntaxError) return send("Send a valid JSON-RPC request.", 400);
+        throw error;
+      }
+    }
     return mcp.fetch(request);
   }
   if (request.method === "GET") {
     if (path === "/health") return send("Doors Open is up.\n");
     if (path === "/") return send(widget, 200, types.html);
-    if (path === "/privacy") return send("Doors Open stores the planned jobs and estimates only when you lock a crew sheet. Anyone with the sheet link can read that plan. The hackathon service is for non-sensitive plans and has no calendar or account access.\n");
+    if (path === "/privacy") return send("Doors Open stores the plan and estimates when you lock a crew sheet. Anyone with the sheet link can read that plan. Sheets are kept in the demo database until its operator retires the database. This service has no account or calendar access. Use non-sensitive details.\n");
+    if (path === "/usage") return send("Use Doors Open with sample or non-sensitive event plans. Results depend on the timing and dependencies you supply. Check the crew sheet before using it to run an event. The hackathon deployment is temporary.\n");
     if (path.startsWith("/run/")) {
       const receipt = receipts.find(path.slice(5));
       return receipt ? send(crewSheet(receipt), 200, types.html) : send("Crew sheet unavailable. Check the link.", 404);

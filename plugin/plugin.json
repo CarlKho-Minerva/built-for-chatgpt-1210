@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "doors-open",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find which jobs actually move doors time. Try cuts and lock a shareable crew sheet.",
   "extensions": {
     "com.openai": {
@@ -11,13 +11,22 @@
         "longDescription": "See which jobs set the finish time. Try cuts, revise estimates, and lock a crew sheet when the plan is reviewed.",
         "developerName": "Carl Kho",
         "category": "Productivity",
-        "capabilities": ["Interactive", "Read", "Write"],
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
         "composerIcon": "./assets/door.png",
         "logo": "./assets/door.png",
         "brandColor": "#244c3b",
         "websiteURL": "https://testing-apollo-freight-lucky.trycloudflare.com/",
         "privacyPolicyURL": "https://testing-apollo-freight-lucky.trycloudflare.com/privacy",
-        "defaultPrompt": ["Open the synthetic Opening night demo.", "Help me see what I can cut before doors."]
+        "defaultPrompt": [
+          "Open the synthetic Opening night demo.",
+          "Help me see what I can cut before doors."
+        ],
+        "supportURL": "https://github.com/CarlKho-Minerva/built-for-chatgpt-1210/issues",
+        "termsOfServiceURL": "https://testing-apollo-freight-lucky.trycloudflare.com/usage"
       }
     }
   }
