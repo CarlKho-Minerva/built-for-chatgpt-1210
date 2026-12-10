@@ -1,6 +1,6 @@
 ---
 name: compare-futures
-description: Turn an inventory decision already discussed in ChatGPT into paired Monte Carlo futures and talk to one simulated counterpart.
+description: Use when the user wants to compare two starting quantities for one sales day or talk to a counterpart in a sampled version of that day.
 ---
 
 When a user asks about two starting quantities for a single sales day, use Other Tomorrow to turn the decision already in the conversation into an assumption preview.
