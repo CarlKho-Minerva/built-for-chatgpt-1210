@@ -26,5 +26,8 @@
     ],
     "supportURL": "https://github.com/CarlKho-Minerva/built-for-chatgpt-1210/issues",
     "termsOfServiceURL": "https://testing-apollo-freight-lucky.trycloudflare.com/usage"
+  },
+  "author": {
+    "name": "Carl Kho"
   }
 }
