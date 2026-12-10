@@ -1,7 +1,17 @@
-# Build status
+# Other Tomorrow status
 
-December 10, 11:27 a.m. Pacific. Design research is in progress. The signed-in ChatGPT web client offers custom MCP connections. The event form requires a one-minute video upload, a project thread ID, and confirmation of a plugin ZIP uploaded as an OpenAI Platform draft. The private repository contains the empty starting commit.
+December 10, 2026, Pacific time. Other Tomorrow replaced the discarded scheduling prototype. The Platform accepted the Other Tomorrow 0.1.0 ZIP as a draft. The compatible package lives in `other-tomorrow/`.
 
-An independent reader fetched the expected health marker over HTTPS at 11:29 a.m. Pacific. The quick tunnel is running in the `hack1210-tunnel` tmux session and targets loopback port 48317. The preflight service currently serves only a synthetic health marker. The MCP endpoint, protocol tests, and ChatGPT demonstration are pending.
+The public Model Context Protocol endpoint is `https://testing-apollo-freight-lucky.trycloudflare.com/prism/mcp`. The same origin serves an interactive, synthetic browser demo. It is reachable over the separately running Cloudflare quick tunnel.
 
-The tunnel origin is `https://testing-apollo-freight-lucky.trycloudflare.com`. Restarting the application can preserve this address. Restarting the quick tunnel assigns a new one.
+MCP Inspector discovered the tools and loaded their preview. Seven local tests cover seeded repeatability, paired demand, limits, invalid inputs and repeated/concurrent messages. Static Plugin Eval returned 100/100 with no warnings. A real ChatGPT conversation created a preview using an earlier turn's bakery plan. The remaining in-chat simulations, correspondence, extension checks and recording are in progress.
+
+## Restart
+
+Run `npm ci` and `npm run build` if dependencies or the widget bundle changed. Restart the application without restarting the tunnel.
+
+```sh
+tmux new-session -d -s hack1210-server -c /Users/carl/CODELocalProjects/built-for-chatgpt-1210 'export PUBLIC_ORIGIN=https://testing-apollo-freight-lucky.trycloudflare.com PORT=48317; exec /usr/bin/caffeinate -i /opt/homebrew/bin/node src/server.mjs >> /Users/carl/.local/state/lifeos/hackathon-1210/logs/tomorrow-server.log 2>&1'
+```
+
+The server binds loopback. The `hack1210-tunnel` session maps the public URL to port 48317. A tunnel restart assigns a new address and requires updating the plugin configuration and its draft. Accepted correspondence is stored in `.local/other-tomorrow.sqlite` and survives an application restart. Unsaved previews have to be reopened after a restart.
