@@ -16,6 +16,7 @@ import { dayKinds, modelSchema, PrismError, RUNS, sampleModel, simulate, validat
 const port = Number(process.env.PORT || 48317);
 const origin = new URL(process.env.PUBLIC_ORIGIN || `http://127.0.0.1:${port}`).origin;
 const state = process.env.RECEIPTS_DB || ".local/other-tomorrow.sqlite";
+const domainChallenge = process.env.OPENAI_APPS_CHALLENGE;
 await mkdir(dirname(state), { recursive: true, mode: 0o700 });
 const store = openReceipts(state);
 const seals = createSeals();
@@ -121,7 +122,7 @@ function safe(handler) {
 
 const definitions = {
   create_prism: {
-    title: "Preview the two choices",
+    title: "Preview an inventory comparison",
     description: "Turn the user's sales-day plan already in chat into a reviewable inventory decision. Ask for missing estimates, hours, goal or demand pattern. Quote user sources for each. This previews assumptions and runs zero trials.",
     inputSchema: modelSchema, annotations: readOnly, _meta: widgetMeta,
     handler: model => preview(model, randomInt(0x1_0000_0000), "conversation"),
@@ -286,6 +287,7 @@ async function route(request) {
   }
   if (path === "/demo.mp4" && ["GET", "HEAD"].includes(request.method)) return demoVideo(request);
   if (request.method === "GET") {
+    if (path === "/.well-known/openai-apps-challenge" && domainChallenge) return send(domainChallenge);
     if (path === "/health") return send("Other Tomorrow is up.\n");
     if (path === "/") return send(widget, 200, "text/html; charset=utf-8");
     if (path === "/privacy") return send("Other Tomorrow stores a simulated trace when you open it, and questions and replies when you use its conversation. The demo database keeps them until the operator retires it. A random future ID can be used to access the trace and replies. Keep private data out of the demo. There is no account integration.\n");

@@ -6,12 +6,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-async function start(t) {
+async function start(t, domainChallenge = "") {
   const dir = await mkdtemp(join(tmpdir(), "prism-http-"));
   const cwd = new URL("../", import.meta.url);
   const command = spawn(process.execPath, ["src/server.mjs"], {
     cwd, stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, PORT: "0", PUBLIC_ORIGIN: "https://test.invalid", RECEIPTS_DB: join(dir, "http.sqlite") },
+    env: {
+      ...process.env,
+      PORT: "0",
+      PUBLIC_ORIGIN: "https://test.invalid",
+      RECEIPTS_DB: join(dir, "http.sqlite"),
+      OPENAI_APPS_CHALLENGE: domainChallenge,
+    },
   });
   const stopped = once(command, "exit");
   t.after(async () => {
@@ -38,6 +44,18 @@ async function start(t) {
   return uri;
 }
 
+test("domain verification serves the configured proof at its exact GET path", async t => {
+  const challenge = "fixture-domain-proof";
+  const route = "/.well-known/openai-apps-challenge";
+  const base = await start(t, challenge);
+  const proof = await fetch(base + route);
+  assert.equal(proof.status, 200);
+  assert.match(proof.headers.get("content-type"), /^text\/plain/);
+  assert.equal(await proof.text(), challenge);
+  assert.equal((await fetch(base + route, { method: "POST" })).status, 404);
+  assert.equal((await fetch(base + route + "/extra")).status, 404);
+});
+
 test("public video supports polling and exact byte ranges without opening other files", async t => {
   const base = await start(t);
   const bytes = await readFile(new URL("../demo.mp4", import.meta.url));
@@ -54,6 +72,7 @@ test("public video supports polling and exact byte ranges without opening other 
   const invalid = await fetch(base + "/demo.mp4", { headers: { range: "bytes=20-12" } });
   assert.equal(invalid.status, 416);
   assert.equal((await fetch(base + "/package.json")).status, 404);
+  assert.equal((await fetch(base + "/.well-known/openai-apps-challenge")).status, 404);
   assert.equal((await fetch(base + "/demo.mp4", { method: "POST" })).status, 404);
 });
 
