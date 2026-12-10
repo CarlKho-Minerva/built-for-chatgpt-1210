@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
-import { mkdir, readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname } from "node:path";
 import { Readable } from "node:stream";
@@ -227,6 +228,43 @@ async function demoApi(request, name) {
   return Response.json(safe(definition.handler)(checked.data));
 }
 
+async function demoVideo(request) {
+  const file = new URL("../demo.mp4", import.meta.url);
+  let size;
+  try {
+    ({ size } = await stat(file));
+  } catch (error) {
+    if (error.code === "ENOENT") return send("The recording is not available yet.", 404);
+    throw error;
+  }
+  const headers = { "content-type": "video/mp4", "accept-ranges": "bytes" };
+  let start = 0;
+  let end = size - 1;
+  let status = 200;
+  const range = request.headers.get("range");
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match && (match[1] || match[2])) {
+      if (match[1]) {
+        start = Number(match[1]);
+        if (match[2]) end = Math.min(end, Number(match[2]));
+      } else {
+        start = Math.max(0, size - Number(match[2]));
+      }
+    } else {
+      start = size;
+    }
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end) {
+      return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+    }
+    status = 206;
+    headers["content-range"] = `bytes ${start}-${end}/${size}`;
+  }
+  headers["content-length"] = String(end - start + 1);
+  const body = request.method === "HEAD" ? null : Readable.toWeb(createReadStream(file, { start, end }));
+  return new Response(body, { status, headers });
+}
+
 async function route(request) {
   const path = new URL(request.url).pathname;
   if (path === "/prism/mcp") {
@@ -238,6 +276,7 @@ async function route(request) {
     }
     return mcp.fetch(request);
   }
+  if (path === "/demo.mp4" && ["GET", "HEAD"].includes(request.method)) return demoVideo(request);
   if (request.method === "GET") {
     if (path === "/health") return send("Other Tomorrow is up.\n");
     if (path === "/") return send(widget, 200, "text/html; charset=utf-8");
