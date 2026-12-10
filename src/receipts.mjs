@@ -47,7 +47,11 @@ export function openReceipts(filename) {
   const update = db.prepare("UPDATE futures SET exchanges = ? WHERE id = ?");
 
   function detail(row) {
-    return { id: row.id, ...JSON.parse(row.snapshot), remaining: MESSAGE_LIMIT - JSON.parse(row.exchanges).length };
+    const exchanges = JSON.parse(row.exchanges);
+    return {
+      id: row.id, ...JSON.parse(row.snapshot), remaining: MESSAGE_LIMIT - exchanges.length,
+      replies: exchanges.map(({ question, reply }) => ({ question, reply })),
+    };
   }
 
   return {

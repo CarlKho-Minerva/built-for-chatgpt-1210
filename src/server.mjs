@@ -19,7 +19,7 @@ await mkdir(dirname(state), { recursive: true, mode: 0o700 });
 const store = openReceipts(state);
 const seals = createSeals();
 const widget = await readFile(new URL("../dist/widget.html", import.meta.url), "utf8");
-const resourceUri = "ui://other-tomorrow/prism-v1";
+const resourceUri = "ui://other-tomorrow/prism-v2";
 const confirmation = z.string().min(1).max(25_000);
 const runSchema = z.object({ confirmation });
 const editSchema = z.object({ confirmation, model: modelSchema });
@@ -33,6 +33,7 @@ const instructions = [
   "Other Tomorrow compares two starting quantities for one sales day through shared simulated demand.",
   "For a new decision, extract the user's own quantities, a quiet/typical/busy expected buyer count,",
   "a sales window and goal hour, and the agreed hourly demand pattern. Capture sources.",
+  "Give the decision a short, plain title without repeating the stock alternatives.",
   "If any are missing, ask the user. Do not invent baseline demand or claim a calibrated forecast.",
   "Use open_example only when the user wants a synthetic example. Never assert that an example is their plan.",
   "After opening a simulated day, use ask_future for the user's question and relay its returned words and trace facts.",
@@ -128,6 +129,16 @@ const definitions = {
     title: "Open the Saturday bakery example",
     description: "Load the synthetic Other Tomorrow bakery plan. Use only when the user asks for an example.",
     inputSchema: z.object({}), annotations: readOnly, _meta: widgetMeta,
+    handler: () => preview(sampleModel, 1210, "synthetic"),
+  },
+  open_prism_panel: {
+    title: "Other Tomorrow prism",
+    description: "Open the simulation controls beside the conversation. The panel starts with the editable synthetic example.",
+    inputSchema: z.object({}), annotations: readOnly,
+    _meta: {
+      ...widgetMeta, ui: { resourceUri, visibility: ["app"] },
+      "openai/ui": { entrypoints: [{ type: "thread" }] },
+    },
     handler: () => preview(sampleModel, 1210, "synthetic"),
   },
   edit_prism: {

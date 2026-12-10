@@ -22,7 +22,7 @@ let notice = "";
 let error = false;
 let chartObserver;
 const requestKeys = new Map();
-const correspondence = new Map();
+const questionLabels = { fork: "Who got the next loaf?", goal: "How did it look at the goal?", close: "What did you have left?" };
 const bands = [["quiet", "Quiet"], ["typical", "Typical"], ["busy", "Busy"]];
 const fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const whole = new Intl.NumberFormat("en-US");
@@ -123,6 +123,7 @@ function edit(property, value) {
 
 function runModel() {
   if (!previewConfirmation) return;
+  const firstRun = !simulation;
   run(async () => {
     if (dirty) {
       const checked = await tool("edit_prism", { confirmation: previewConfirmation, model: draft });
@@ -138,6 +139,7 @@ function runModel() {
     }
     const result = await tool("run_prism", { confirmation: previewConfirmation });
     simulation = extract(result, "simulation");
+    if (firstRun) root.querySelector(".assumptions").open = false;
     openConfirmation = result._meta?.openConfirmation;
     future = undefined;
     replies = [];
@@ -150,10 +152,23 @@ function openDay() {
   if (dirty || !openConfirmation) return;
   run(async () => {
     const result = await tool("open_future", { confirmation: openConfirmation, band });
-    future = extract(result, "future").future;
-    replies = correspondence.get(future.id) || [];
+    showFuture(extract(result, "future").future);
     updateContext(`The user intentionally opened Other Tomorrow future ID ${future.id}, the ${future.band} demand day at target percentile ${future.day.target}. When the user asks a question of this day, use ask_future with this exact futureId and repeat the A/B replies verbatim. A new supported question uses one of three replies; an unsupported detail was not simulated. No reply is requested merely by opening this view.`);
   });
+}
+
+function showFuture(snapshot) {
+  future = snapshot;
+  replies = snapshot.replies.map(({ question, reply }) => {
+    const [topic, selectedHour] = question.split(":");
+    const label = questionLabels[topic] || `What happened at ${clock(Number(selectedHour))}?`;
+    return { key: `${snapshot.id}:${topic}:${selectedHour ?? ""}`, label, reply };
+  });
+}
+
+function refreshReplies() {
+  if (!future) return;
+  run(async () => showFuture(extract(await tool("inspect_future", { futureId: future.id }), "trace").future));
 }
 
 function ask(topic, label, selectedHour) {
@@ -173,7 +188,6 @@ function ask(topic, label, selectedHour) {
       previous.reply = reply;
     } else {
       replies = [...replies, { key, label, reply }];
-      correspondence.set(future.id, replies);
     }
     notice = reply.replay ? "Same reply recovered. No additional reply used." : "";
   });
@@ -263,7 +277,7 @@ function branchCase(model, result, world, key, charts) {
   title.append(el("span", "Branch " + branch, "case-code"), el("h3", `Bake ${model["branch" + branch]}`));
   const risk = el("div", undefined, "risk");
   risk.append(el("strong", `${Math.round(result[key].missBeforeGoal * 100)}%`), el("span", `miss a sale by ${clock(model.goalHour)}`, "micro"));
-  const note = el("p", `${fmt.format(result[key].meanLeft)} ${model.item} left at close on average`, "micro");
+  const note = el("p", `${Math.round(result[key].leftoverAtClose * 100)}% close with leftovers · ${fmt.format(result[key].meanLeft)} ${model.item} left on average`, "micro");
   const plot = el("canvas", undefined, "chart");
   plot.setAttribute("role", "img");
   plot.setAttribute("aria-label", `Branch ${branch} inventory. Median at close ${result[key].fan.at(-1)[1]}. The dashed line is this simulated day's inventory.`);
@@ -304,6 +318,7 @@ function showEnsemble(container, charts) {
   const choices = el("div", undefined, "toggle-row");
   for (const [key, name] of bands) {
     const option = button(`${name} · P${result.worlds[key].target}`, () => {
+      if (band === key) return;
       band = key;
       future = undefined;
       replies = [];
@@ -358,7 +373,7 @@ function showCorrespondence(container, evidenceOpen) {
   const mail = section("Messages from this day", `${future.remaining} of 3 replies left`, "conversation");
   mail.append(el("p", `Simulated ${future.band} demand day · P${future.day.target} · ${future.day.totalBuyers} buyers`, "small"));
   const asks = el("div", undefined, "toggle-row");
-  for (const [topic, label] of [["fork", "Who got the next loaf?"], ["goal", "How did it look at the goal?"], ["close", "What did you have left?"]]) {
+  for (const [topic, label] of Object.entries(questionLabels)) {
     const action = button(label, () => ask(topic, label), "ask-" + topic);
     action.disabled ||= dirty || (future.remaining === 0 && !replies.some(item => item.reply.topic === topic));
     asks.append(action);
@@ -395,7 +410,11 @@ function showCorrespondence(container, evidenceOpen) {
   proof.append(el("summary", "See the hour-by-hour evidence"), evidenceTable(future));
   proof.append(el("p", "Future ID " + future.id, "small summary-note"));
   mail.append(proof);
-  if (app) mail.append(el("p", "You can also ask about this day in ChatGPT. Questions can only use events in the trace.", "small summary-note"));
+  if (app) {
+    const sync = el("div",undefined,"flow");
+    sync.append(el("span", "You can also ask about this day in ChatGPT.", "small"), button("Refresh replies", refreshReplies, "refresh"));
+    mail.append(sync);
+  }
   container.append(mail);
 }
 
